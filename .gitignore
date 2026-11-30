@@ -1,0 +1,20 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# AoC inputs
+input
+small*input*
+
+# Other people's solutions I experimented on
+others/
+
+# PyInstrument profiling output
+pyinstrument.out
