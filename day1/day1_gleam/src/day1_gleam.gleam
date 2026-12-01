@@ -20,8 +20,8 @@ pub fn main() {
       let ids_by_freq =
         ids
         |> list.group(fn(id) { id })
+        |> dict.map_values(fn(_id, id_instances) { list.length(id_instances) })
         |> dict.to_list
-        |> list.map(fn(pair) { #(pair.0, list.length(pair.1)) })
         |> list.sort(fn(a, b) { int.compare(b.1, a.1) })
         |> list.map(fn(pair) {
           let assert Ok(id) = int.parse(pair.0)
