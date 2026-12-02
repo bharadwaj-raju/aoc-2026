@@ -18,3 +18,6 @@ others/
 
 # PyInstrument profiling output
 pyinstrument.out
+
+# Executables
+*.exe
