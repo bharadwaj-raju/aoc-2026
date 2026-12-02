@@ -5,6 +5,23 @@ from util import readtext
 
 program = readtext().strip()
 
+
+def program_distance(program: str | list[str]) -> int:
+    program_done = 0
+    distance = 0
+    for distance, waypoint in enumerate(cycle("roygbv")):
+        if program[program_done] == waypoint:
+            program_done += 1
+        if program_done == len(program):
+            break
+
+    # we need to go to the *next* r, even if we start on r
+    if program[0] == "r":
+        distance += len("roygbv")
+
+    return distance
+
+
 waypoints = "roygbv"
 relative_distances = {}
 for i, waypoint in enumerate(waypoints):
@@ -23,17 +40,5 @@ while +to_visit:
     pos = furthest
     max_dist_program.append(pos)
 
-program_done = 0
-distance = 0
-for distance, waypoint in enumerate(cycle("roygbv")):
-    if max_dist_program[program_done] == waypoint:
-        program_done += 1
-    if program_done == len(max_dist_program):
-        break
-
-# we need to go to the *next* r, even if we start on r
-if max_dist_program[0] == "r":
-    distance += len("roygbv")
-
 print("".join(max_dist_program))
-print(distance)
+print(program_distance(max_dist_program))
