@@ -25,8 +25,8 @@ def readlines() -> list[str]:
     return readtext().splitlines()
 
 
-def readgrid(lines: list[str] | None) -> list[list[str]]:
-    return [list(line) for line in lines or readlines()]
+def readgrid(lines: list[str] | None = None) -> list[list[str]]:
+    return [list(line) for line in lines or readlines() if line]
 
 
 def readgroups() -> list[list[str]]:
