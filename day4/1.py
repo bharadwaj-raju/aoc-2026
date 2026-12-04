@@ -19,9 +19,8 @@ for barcode in barcodes:
             elif src == dst:
                 can_be_filled = True
             elif src == "?":
-                if srci in substitutions:
-                    if substitutions[srci] == dst:
-                        can_be_filled = True
+                if substitutions.get(srci) == dst:
+                    can_be_filled = True
                 else:
                     can_be_filled = True
                     substitutions[srci] = dst
