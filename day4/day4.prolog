@@ -1,6 +1,10 @@
 % the input parsing is for SWI-Prolog
 % for gprolog I think you don't need the input string -> codelist conversion
 
+% idk how long these URLs live, but still
+% https://swish.swi-prolog.org/p/aoc2026day4_native.pl
+% to try online
+
 /* USAGE:
  * 
  * input_to_var_list("?b", Barcode), find_smallest_match(Barcode, MinPat), length(MinPat, MinPatLen).
