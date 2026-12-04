@@ -17,16 +17,16 @@ def inputkind() -> str:
     return "full"
 
 
-def readtext() -> str:
-    return Path(sys.argv[1]).read_text()
+def readtext(source: str | None = None) -> str:
+    return Path(source or sys.argv[1]).read_text()
 
 
-def readlines() -> list[str]:
-    return readtext().splitlines()
+def readlines(source: str | None = None) -> list[str]:
+    return readtext(source).splitlines()
 
 
-def readgrid(lines: list[str] | None = None) -> list[list[str]]:
-    return [list(line) for line in lines or readlines() if line]
+def readgrid(lines: list[str] | None = None, source: str | None = None) -> list[list[str]]:
+    return [list(line) for line in (lines or readlines(source)) if line]
 
 
 def readgroups() -> list[list[str]]:
