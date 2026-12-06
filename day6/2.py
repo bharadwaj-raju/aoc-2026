@@ -56,29 +56,19 @@ def bfs(conn, src, dst):
         while path[-1] != src:
             path.append(came_from[path[-1]])
         return path[::-1]
-    return []
+    raise ValueError(f"no path from {src} to {dst}")
 
 
 virt_coords = {}
 virt_origin_corner = corners[0]
 virt_coords[virt_origin_corner] = vec2(0, 0)
 
-vo_to_corners = [bfs(conn, virt_origin_corner, c) for c in corners[1:]]
-
 # se will be on the diagonal, hence longer path than ne/sw
 corner_virt_ne, corner_virt_sw, corner_virt_se = sorted(
     corners[1:], key=lambda c: len(bfs(conn, virt_origin_corner, c))
 )
 
-for i, p in enumerate(bfs(conn, virt_origin_corner, corner_virt_ne)):
-    virt_coords[p] = vec2(i, 0)
-
-for i, p in enumerate(bfs(conn, virt_origin_corner, corner_virt_sw)):
-    virt_coords[p] = vec2(0, i)
-
-virt_o_to_ne = bfs(conn, virt_origin_corner, corner_virt_ne)
 virt_o_to_sw = bfs(conn, virt_origin_corner, corner_virt_sw)
-
 virt_ne_to_se = bfs(conn, corner_virt_ne, corner_virt_se)
 
 for y, (c1, c2) in enumerate(zip(virt_o_to_sw, virt_ne_to_se)):
