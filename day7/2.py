@@ -7,7 +7,6 @@ from util import readlines, vec2
 
 coords = {}
 offsets = defaultdict(list)
-inverse_offsets = {}
 midpts = defaultdict(list)
 inverse_midpts = defaultdict(list)
 
@@ -22,7 +21,6 @@ for line in readlines():
         loc_x, loc_y = Real(f"{loc}_x"), Real(f"{loc}_y")
         s.add(loc_x == coords[loc].x)
         s.add(loc_y == coords[loc].y)
-        vars[loc] = (loc_x, loc_y)
     elif " from " in line:
         loc, _is, offsetstr, _from, offsetfrom = line.split(" ")
         offset = vec2(*map(int, offsetstr.split(",")))
@@ -33,8 +31,6 @@ for line in readlines():
         offsetfrom_x, offsetfrom_y = Real(f"{offsetfrom}_x"), Real(f"{offsetfrom}_y")
         s.add(loc_x == offsetfrom_x + offset.x)
         s.add(loc_y == offsetfrom_y + offset.y)
-        vars[loc] = (loc_x, loc_y)
-        vars[offsetfrom] = (offsetfrom_x, offsetfrom_y)
     elif "is between" in line:
         loc, others = line.split(" is between ")
         midpts[loc].append(tuple(others.split(" and ")))
@@ -47,9 +43,6 @@ for line in readlines():
         ob_x, ob_y = Real(f"{ob}_x"), Real(f"{ob}_y")
         s.add(2 * loc_x == (oa_x + ob_x))
         s.add(2 * loc_y == (oa_y + ob_y))
-        vars[loc] = (loc_x, loc_y)
-        vars[oa] = (oa_x, oa_y)
-        vars[ob] = (ob_x, ob_y)
     else:
         raise ValueError("parse error")
 
@@ -147,4 +140,10 @@ check = s.check()
 print(check)
 if check == sat:
     m = s.model()
-    print(f"X = {m[vars['X'][0]]}, {m[vars['X'][1]]}")
+    if len(sys.argv) > 2:
+        loc = sys.argv[2]
+    else:
+        loc = "X"
+
+    loc_x, loc_y = Real(f"{loc}_x"), Real(f"{loc}_y")
+    print(f"{loc} = {m[loc_x]}, {m[loc_y]}")
