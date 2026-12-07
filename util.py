@@ -82,6 +82,15 @@ class vec2(NamedTuple):
     def __neg__(self) -> "vec2":
         return vec2(-self.x, -self.y)
 
+    def __truediv__(self, other):
+        return vec2(self.x / other, self.y / other)
+
+    def __floordiv__(self, other):
+        return vec2(self.x // other, self.y // other)
+
+    def __mul__(self, other):
+        return vec2(self.x * other, self.y * other)
+
     def euclidean(self, other: "vec2") -> float:
         return sqrt((self.x - other.x) ** 2 + (self.y - other.y) ** 2)
 
