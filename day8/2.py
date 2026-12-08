@@ -112,6 +112,9 @@ while len(seed) < 100:  # orig_seed not in seed[len(orig_seed) :]:
 
 def get(seed, pos):
     K = pos
+    # chunk which has position K is taken from chunk starting at position n
+    # where S(n) + len(orig_seed) = K
+    # where S(n) = sum of first n natural numbers = n * (n + 1) // 2
     n = (-1 + math.isqrt(8 * (K - len(orig_seed) + 1))) // 2
     inver_K = n * (n + 1) // 2 + len(orig_seed)
     kd = K - inver_K
