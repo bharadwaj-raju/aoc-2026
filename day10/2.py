@@ -1,4 +1,5 @@
 from collections import deque
+from functools import cache
 import heapq
 import math
 
@@ -35,6 +36,11 @@ def shortest_simultaneous_path(map, srcs, dsts):
     heapq.heappush(frontier, (0, srcs))
     came_from = {srcs: srcs}
     cost_so_far = {srcs: 0}
+
+    @cache
+    def shortest_shelter_dist(src):
+        return len(bfs(map, src)) - 1
+
     while frontier:
         _prio, currs = heapq.heappop(frontier)
         if currs == dsts:
@@ -46,7 +52,7 @@ def shortest_simultaneous_path(map, srcs, dsts):
             cost_this_way = cost_so_far[currs] + max(curr != nb_curr for curr, nb_curr in zip(currs, nb))
             if nb not in cost_so_far or cost_this_way < cost_so_far[nb]:
                 cost_so_far[nb] = cost_this_way
-                prio = cost_this_way + max(nb_curr.manhattan(dst) for nb_curr, dst in zip(nb, dsts))
+                prio = cost_this_way + max(shortest_shelter_dist(nb_curr) for nb_curr in nb)
                 heapq.heappush(frontier, (prio, nb))
                 came_from[nb] = currs
     return cost_so_far[dsts]
@@ -57,7 +63,7 @@ maps = [readgrid(lines=group) for group in readgroups()]
 minimums = []
 
 for map in maps:
-    display_grid(map)
+    # display_grid(map)
     robots = [vec2(x, y) for y, row in enumerate(map) for x, cell in enumerate(row) if cell == "@"]
     shelters = [bfs(map, robot)[-1] for robot in robots]
     minimums.append(shortest_simultaneous_path(map, tuple(robots), tuple(shelters)))
