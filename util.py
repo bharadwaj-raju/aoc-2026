@@ -126,16 +126,24 @@ class vec2(NamedTuple):
 
 CARDINAL_DIRECTIONS = (vec2(+1, 0), vec2(-1, 0), vec2(0, -1), vec2(0, +1))
 ALL_DIRECTIONS = [vec2(x, y) for x, y in product([+1, -1, 0], repeat=2) if (x, y) != (0, 0)]
-COMPASS = {
-    "N": vec2(0, -1),
-    "S": vec2(0, +1),
-    "E": vec2(+1, 0),
-    "W": vec2(-1, 0),
-    "NE": vec2(+1, -1),
-    "NW": vec2(-1, -1),
-    "SE": vec2(+1, +1),
-    "SW": vec2(-1, +1),
-}
+
+
+class COMPASS:
+    N = vec2(0, -1)
+    S = vec2(0, +1)
+    E = vec2(+1, 0)
+    W = vec2(-1, 0)
+    NE = vec2(+1, -1)
+    NW = vec2(-1, -1)
+    SE = vec2(+1, +1)
+    SW = vec2(-1, +1)
+
+    def __getitem__(self, k):
+        return getattr(type(self), k)
+
+
+COMPASS = COMPASS()
+
 
 vec2f = complex
 
@@ -167,6 +175,10 @@ def grid_set(grid: list[list[str]], pos: vec2, value: str):
         grid[pos.y][pos.x] = value
     except IndexError:
         pass
+
+
+def grid_copy(grid: list[list[str]]) -> list[list[str]]:
+    return [row.copy() for row in grid]
 
 
 def grid_get_vec2f(grid: Sequence[Sequence[str]], pos: vec2f, default: str = ".") -> str:
@@ -251,7 +263,7 @@ class NodeIterator[T]:
         return x
 
 
-def display_grid(grid: list[list[str]], highlight_o: Iterable[vec2], highlight_x: Iterable[vec2]):
+def display_grid(grid: list[list[str]], highlight_o: Iterable[vec2] = [], highlight_x: Iterable[vec2] = []):
     for y, row in enumerate(grid):
         for x, cell in enumerate(row):
             if vec2(x, y) in highlight_x:
@@ -263,7 +275,7 @@ def display_grid(grid: list[list[str]], highlight_o: Iterable[vec2], highlight_x
         print()
 
 
-def display_grid_vec2f(grid: list[list[str]], highlight_o: Iterable[vec2f], highlight_x: Iterable[vec2f]):
+def display_grid_vec2f(grid: list[list[str]], highlight_o: Iterable[vec2f] = [], highlight_x: Iterable[vec2f] = []):
     for y, row in enumerate(grid):
         for x, cell in enumerate(row):
             if vec2f(x, y) in highlight_x:
