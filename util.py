@@ -8,6 +8,8 @@ from pathlib import Path
 from typing import Iterable, Literal, Sequence
 from itertools import cycle, groupby, islice, product
 
+from rich import print as richprint
+
 
 def inputkind() -> str:
     if "small" in sys.argv[1]:
@@ -263,13 +265,23 @@ class NodeIterator[T]:
         return x
 
 
-def display_grid(grid: list[list[str]], highlight_o: Iterable[vec2] = [], highlight_x: Iterable[vec2] = []):
+def display_grid(
+    grid: list[list[str]],
+    highlight_o: Iterable[vec2] = [],
+    highlight_x: Iterable[vec2] = [],
+    highlight: Iterable[vec2] = [],
+    highlight_red: Iterable[vec2] = [],
+):
     for y, row in enumerate(grid):
         for x, cell in enumerate(row):
             if vec2(x, y) in highlight_x:
                 print("X", end="")
             elif vec2(x, y) in highlight_o:
                 print("O", end="")
+            elif vec2(x, y) in highlight:
+                richprint(f"[green]{cell}[/green]", end="")
+            elif vec2(x, y) in highlight_red:
+                richprint(f"[red]{cell}[/red]", end="")
             else:
                 print(cell, end="")
         print()

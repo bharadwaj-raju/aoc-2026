@@ -1,3 +1,5 @@
+from itertools import combinations
+
 from util import grid_set, readgrid, readtext, vec2, grid_get, display_grid, COMPASS
 
 BETTER_DISPLAYS = {
@@ -20,7 +22,13 @@ BASE_PRINTING_RATES = {
 
 CONNECTORS = {"┌", "┘", "└", "┐"}
 
-CAN_CONNECT = {
+N = COMPASS.N
+S = COMPASS.S
+E = COMPASS.E
+W = COMPASS.W
+INVER_DIRN = {N: "N", E: "E", W: "W", S: "S"}
+
+GOES_TO = {
     # North, South, East, West
     "#": 0b0000,
     "┌": 0b0110,
@@ -31,9 +39,29 @@ CAN_CONNECT = {
     "│": 0b1100,
 }
 
+GOES_TO_DIRNS = {
+    cell: set(dirn for i, dirn in enumerate((W, E, S, N)) if GOES_TO[cell] & (1 << i)) for cell in GOES_TO
+}
+assert set(GOES_TO_DIRNS["┐"]) == {S, W}
+
+COMES_FROM = {
+    # North, South, East, West
+    "#": 0b0000,
+    "┌": 0b1001,
+    "┘": 0b0110,
+    "└": 0b0101,
+    "┐": 0b1010,
+    "─": 0b0011,
+    "│": 0b1100,
+}
+
+COMES_FROM_DIRNS = {
+    cell: set(dirn for i, dirn in enumerate((W, E, S, N)) if COMES_FROM[cell] & (1 << i)) for cell in COMES_FROM
+}
+
 board = readgrid(lines=readtext().translate(str.maketrans(BETTER_DISPLAYS)).splitlines())
 
-display_grid(board)
+# display_grid(board)
 print("*")
 
 
@@ -133,10 +161,15 @@ def valid(board):
             pos = vec2(x, y)
             if cell in "#.":
                 continue
-            for d in goes_to(cell):
-                nb_cell = grid_get(board, pos + d, "#")
-                if blocked_for(nb_cell, d):
+            for dirn in GOES_TO_DIRNS[cell]:
+                nb = pos + dirn
+                nb_cell = grid_get(board, nb, "#")
+                if nb_cell == ".":
+                    continue
+                if (GOES_TO[cell] & COMES_FROM[nb_cell]) == 0:
+                    print(f"blocked!! {pos}={cell} {nb}={nb_cell} {INVER_DIRN[dirn]}")
                     return False
+
     return True
 
 
@@ -148,18 +181,25 @@ def deduce(board):
             pos = vec2(x, y)
             n, e, s, w = (grid_get(board, pos + d, "#") for d in (COMPASS.N, COMPASS.E, COMPASS.S, COMPASS.W))
             if cell != ".":
-                if COMPASS.S in goes_to(cell) and e != "." and COMPASS.S in goes_to(e):
-                    two_down = pos + (COMPASS.S * 2)
-                    two_down_e = pos + COMPASS.E + (COMPASS.S * 2)
-                    if blocked_for(grid_get(board, two_down, "#"), COMPASS.S) and blocked_for(
-                        grid_get(board, two_down_e, "#"), COMPASS.S
-                    ):
-                        print(f"!!!!!!!!!!!!!!!! {pos}")
-                        grid_set(board, pos + COMPASS.S, "└")
-                        grid_set(board, pos + COMPASS.E + COMPASS.S, "┘")
                 continue
 
-            obstructions = {nb - pos for nb in pos.cardinal_neighbors() if grid_get(board, nb, "#") == "#"}
+            obstructions = set()
+            for d in (N, S, E, W):
+                nb = pos + d
+                nb_cell = grid_get(board, nb, "#")
+                if nb_cell == ".":
+                    continue
+                if d not in COMES_FROM_DIRNS[nb_cell]:
+                    obstructions.add(d)
+
+            # need_connections = set()
+            # for d1, d2 in combinations((N, S, E, W), 2):
+            #     nb1, nb2 = pos + d1, pos + d2
+            #     nb1_cell, nb2_cell = grid_get(board, nb1, "#"), grid_get(board, nb2, "#")
+            #     if "." in (nb1_cell, nb2_cell):
+            #         continue
+            #     if GOES_TO[nb1_cell] & COMES_FROM[nb2_cell]:
+            #         need_connections.add((d1, d2))
 
             if obstructions == {COMPASS.N, COMPASS.W}:
                 grid_set(board, pos, "┌")
@@ -173,6 +213,20 @@ def deduce(board):
             elif obstructions == {COMPASS.S, COMPASS.E}:
                 grid_set(board, pos, "┘")
                 changes += 1
+            elif obstructions == {COMPASS.N, COMPASS.S}:
+                grid_set(board, pos, "─")
+                changes += 1
+            elif obstructions == {COMPASS.E, COMPASS.W}:
+                grid_set(board, pos, "│")
+                changes += 1
+            # else:
+            #     for conn in map(set, need_connections):
+            #         if conn in GOES_TO_DIRNS.values():
+            #             grid_set(board, pos, next(x for x in GOES_TO_DIRNS if GOES_TO_DIRNS[x] == conn))
+            #             changes += 1
+            #             break
+
+            # continue
 
             n, e, s, w = (grid_get(board, pos + d, "#") for d in (COMPASS.N, COMPASS.E, COMPASS.S, COMPASS.W))
 
